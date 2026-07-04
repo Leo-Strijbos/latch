@@ -1,38 +1,79 @@
-# Sidebar App
+# Latch Writing
 
-A modern macOS SwiftUI template targeting **macOS Tahoe (macOS 26)** with **Swift 6** and **Xcode 26**.
+Latch Writing is a minimal macOS note-taking app built for focused writing. It stores notes as local Markdown files, keeps the interface quiet, and includes an intentional focus lock mode for writing without app switching.
+
+## What it does
+
+- Plain Markdown editing with a small slash menu for common blocks.
+- Local `.md` note files with create, rename, delete, and sidebar selection.
+- Focus lock mode: hides the sidebar, enters fullscreen, and requires holding the lock control for 3 seconds to unlock.
+- Optional custom typing click sounds with small randomized pitch/volume variation.
+- No AI features and no network-backed note storage.
+
+## App structure
+
+- `Latch/LatchApp.swift` defines the app entry point.
+- `Latch/MainScene.swift` defines the main macOS window scene.
+- `Latch/MainView.swift` contains the focus editor, note sidebar, note storage, lock controller, and sound playback.
+- `Latch/Assets.xcassets/AppIcon.appiconset` contains the app icon assets.
+- `Latch/Latch.entitlements` contains sandbox entitlements.
+
+## Local data
+
+In a sandboxed build, notes and custom sounds live under the app container:
+
+```sh
+~/Library/Containers/com.example.mac.LatchWriting/Data/Library/Application Support/Latch/
+```
+
+Notes are stored in:
+
+```sh
+~/Library/Containers/com.example.mac.LatchWriting/Data/Library/Application Support/Latch/Notes/
+```
+
+Custom key click sounds are loaded from:
+
+```sh
+~/Library/Containers/com.example.mac.LatchWriting/Data/Library/Application Support/Latch/Sounds/
+```
+
+Name your custom sound one of:
+
+```text
+Click.wav
+Click.aiff
+Click.aif
+Click.caf
+Click.mp3
+Click.m4a
+```
+
+A short mono `Click.wav` around 20-80ms usually works best.
+
+## Development
+
+Open `Latch.xcodeproj` in Xcode and run the `Latch` target. The project currently targets macOS 26 with Swift 6.
+
+## Building a local app
+
+For personal use, build the app in Xcode, then find the built `.app` under Xcode's Products group or DerivedData. You can copy `Latch Writing.app` into `/Applications` and launch it like any other macOS app.
+
+For a cleaner local build, use Xcode:
+
+1. Select the `Latch` scheme.
+2. Choose `Product > Archive`.
+3. In Organizer, distribute or export the archive depending on your signing setup.
+
+## Distribution
+
+For sharing outside your machine, you need an Apple Developer account and signing. Common routes:
+
+- Direct download: sign with Developer ID, notarize with Apple, staple the notarization ticket, then distribute a `.dmg` or `.zip`.
+- Mac App Store: configure App Store signing, archive, upload through Xcode/Transporter, and submit in App Store Connect.
+
+Do not distribute unsigned builds broadly; macOS Gatekeeper will warn users or block launch.
 
 ## License
 
-This app is released into the public domain under The Unlicense. See LICENSE file for more information.
-
-## Overview
-
-This is a Github template repository that you can create your new repository from by clicking the big green "Use this template" button on Github.
-
-![Sidebar App](https://user-images.githubusercontent.com/384210/169694882-42e7bb8c-c576-42a8-a6ac-bb2794c76f95.png)
-
-What you get is an Xcode project with boilerplate code for a modern SwiftUI macOS app with these features already set up:
-
-- **NavigationSplitView** sidebar with selection-driven detail panes and Liquid Glass design.
-- **MenuBarExtra** scene for a native SwiftUI menu bar button.
-- A sidebar search box and detail view pane-specific search in the window toolbar.
-- A detail view pane with an example drop target for dropping files onto the window.
-- A custom **About** window and **Attributions** window using SwiftUI `Window` scenes.
-- A menu option for toggling whether the window should always float on top of other windows.
-- A custom menu for arbitrary menu options.
-- An Export menu option replacement.
-- A tabbed settings window using the modern **Tab** API.
-
-## Modern SwiftUI Patterns
-
-This template uses current best practices:
-
-- `NavigationSplitView` instead of the deprecated `NavigationView`
-- `#Preview` macro instead of `PreviewProvider`
-- `MenuBarExtra` scene instead of manual `NSStatusItem`
-- SwiftUI `Window` scenes instead of `NSWindowController`
-- Modern `Tab` API instead of deprecated `tabItem()`
-- `dropDestination(for:)` instead of a manual `DropDelegate`/`NSItemProvider`
-- Swift 6 with strict concurrency checking
-- macOS 26 deployment target for Liquid Glass and latest APIs
+See `LICENSE`.
