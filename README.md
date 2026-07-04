@@ -2,6 +2,11 @@
 
 Latch Writing is a minimal macOS note-taking app built for focused writing. It stores notes as local Markdown files, keeps the interface quiet, and includes an intentional focus lock mode for writing without app switching.
 
+
+## Demo
+
+![Latch Writing demo](vid.gif)
+
 ## What it does
 
 - Plain Markdown editing with a small slash menu for common blocks.
