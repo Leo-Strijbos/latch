@@ -649,7 +649,7 @@ private final class KeyboardTextView: NSTextView {
     var onKeyPress: (() -> Void)?
 
     override func keyDown(with event: NSEvent) {
-        if handleListContinuation(for: event) {
+        if handleListIndentation(for: event) || handleListContinuation(for: event) {
             return
         }
 
@@ -658,6 +658,79 @@ private final class KeyboardTextView: NSTextView {
         }
 
         super.keyDown(with: event)
+    }
+
+    override func insertTab(_ sender: Any?) {
+        if indentCurrentBulletLine() {
+            return
+        }
+
+        super.insertTab(sender)
+    }
+
+    override func insertBacktab(_ sender: Any?) {
+        if unindentCurrentBulletLine() {
+            return
+        }
+
+        super.insertBacktab(sender)
+    }
+
+    private func handleListIndentation(for event: NSEvent) -> Bool {
+        let modifierMask = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        guard event.charactersIgnoringModifiers == "\t",
+              !modifierMask.contains(.command),
+              !modifierMask.contains(.control),
+              !modifierMask.contains(.option) else {
+            return false
+        }
+
+        if modifierMask.contains(.shift) {
+            return unindentCurrentBulletLine()
+        }
+
+        return indentCurrentBulletLine()
+    }
+
+    private func indentCurrentBulletLine() -> Bool {
+        guard let bulletLine = currentBulletLine() else {
+            return false
+        }
+
+        onKeyPress?()
+        insertText("    ", replacementRange: NSRange(location: bulletLine.lineRange.location, length: 0))
+        return true
+    }
+
+    private func unindentCurrentBulletLine() -> Bool {
+        guard let bulletLine = currentBulletLine(), bulletLine.leadingIndentLength > 0 else {
+            return false
+        }
+
+        onKeyPress?()
+        let length = min(4, bulletLine.leadingIndentLength)
+        insertText("", replacementRange: NSRange(location: bulletLine.lineRange.location, length: length))
+        return true
+    }
+
+    private func currentBulletLine() -> (lineRange: NSRange, leadingIndentLength: Int)? {
+        guard selectedRange().length == 0 else {
+            return nil
+        }
+
+        let nsString = string as NSString
+        let cursorLocation = min(selectedRange().location, nsString.length)
+        let lineRange = nsString.lineRange(for: NSRange(location: cursorLocation, length: 0))
+        let line = nsString.substring(with: lineRange).trimmingCharacters(in: .newlines)
+        let leadingIndentLength = line.prefix { character in
+            character == " " || character == "\t"
+        }.count
+        let unindentedLine = line.dropFirst(leadingIndentLength)
+        guard unindentedLine.hasPrefix("- ") else {
+            return nil
+        }
+
+        return (lineRange, leadingIndentLength)
     }
 
     private func handleListContinuation(for event: NSEvent) -> Bool {
@@ -1181,7 +1254,9 @@ private final class KeyboardClickPlayer {
         if name == "Mechanical" {
             data = Self.makeMechanicalClickSoundData()
         } else if name == "Custom" {
-            data = Self.makeCustomClickSoundData() ?? Self.makeMechanicalClickSoundData()
+            data = Self.makeCustomClickSoundData()
+                ?? Self.makeBundledClickSoundData()
+                ?? Self.makeMechanicalClickSoundData()
         } else {
             data = Self.makeMechanicalClickSoundData()
         }
@@ -1225,6 +1300,26 @@ private final class KeyboardClickPlayer {
         wav.append(pcmData)
 
         return wav
+    }
+
+    private static func makeBundledClickSoundData() -> Data? {
+        let candidates = [
+            ("Click", "wav"),
+            ("Click", "aiff"),
+            ("Click", "aif"),
+            ("Click", "caf"),
+            ("Click", "mp3"),
+            ("Click", "m4a")
+        ]
+
+        for candidate in candidates {
+            if let url = Bundle.main.url(forResource: candidate.0, withExtension: candidate.1),
+               let data = try? Data(contentsOf: url) {
+                return data
+            }
+        }
+
+        return nil
     }
 
     private static func makeCustomClickSoundData() -> Data? {

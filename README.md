@@ -37,13 +37,15 @@ Notes are stored in:
 ~/Library/Containers/com.example.mac.LatchWriting/Data/Library/Application Support/Latch/Notes/
 ```
 
-Custom key click sounds are loaded from:
+Latch ships with a bundled `Latch/Resources/Click.mp3` sound so fresh installs get the same click by default.
+
+You can override it locally by placing a custom key click sound in:
 
 ```sh
 ~/Library/Containers/com.example.mac.LatchWriting/Data/Library/Application Support/Latch/Sounds/
 ```
 
-Name your custom sound one of:
+Name your local override one of:
 
 ```text
 Click.wav
